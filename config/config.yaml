@@ -55,6 +55,9 @@ crawl:
       path: "config/regions/hebei.txt"
       source_group: "河北"
       enabled: true
+    - name: "凤凰+4K官方直链(自维护)"
+      path: "config/regions/phoenix_4k.txt"
+      enabled: true
     # IPv6 源当前仅 3 行占位内容（上游已说明大多关闭），默认停用，需要时自行开启
     - name: "[IPv6暂空] IPTV6"
       url: "https://raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv6.m3u"
@@ -182,7 +185,17 @@ crawl:
   filters:
     include_groups: []
     exclude_groups: []
-    include_keywords: []
+    include_keywords:
+      - "CCTV"
+      - "CGTN"
+      - "央视"
+      - "中央"
+      - "卫视"
+      - "凤凰"
+      - "4K"
+      - "8K"
+      - "超高清"
+      - "UHD"
     exclude_keywords:
       - "测试"
       - "test"
@@ -247,7 +260,7 @@ crawl:
     allowed_schemes: ["http", "https"]
 
 check:
-  enabled: true             # 是否测速
+  enabled: false            # 是否测速（关闭：Actions 在海外，国内直链会被误砍）
   workers: 30
   connect_timeout: 5
   read_timeout: 8
@@ -266,7 +279,7 @@ output:
   header:
     name: "自动更新直播源"
     # 保持本仓库地址，生成的 tvbox.json 订阅地址不变
-    url: "https://github.com/Lightconer/TVBox-Sources"
+    url: "https://github.com/p11348/TVBox-Sources"
     desc: "由 GitHub Actions 自动爬取+测速生成"
   # EPG 节目单：填了才会写进 tvbox.json 和 m3u 头部
   # 用的是 fanmingming 仓库里的 e.xml（123 个频道 / 3.6 万条节目，只覆盖常见台）
