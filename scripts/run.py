@@ -308,17 +308,8 @@ def main():
             "groups": len({c.group for c in selected}), "avg_latency_ms": avg_lat,
         })
     else:
-        # 不测速时手动限制每条频道的线路数，避免单频道冗余过多导致 TVBox 解析慢/失败
-        max_urls = max(1, int(check_cfg.get("max_urls_per_channel", 8)))
-        seen_urls, limited = {}, []
-        for c in channels:
-            key = (c.group, c.name)
-            cnt = seen_urls.get(key, 0)
-            if cnt < max_urls:
-                limited.append(c)
-                seen_urls[key] = cnt + 1
-        selected, passed = limited, []
-        meta.update({"http_ok": len(channels), "passed": len(selected), "dead": 0,
+        selected, passed = channels, []
+        meta.update({"http_ok": len(channels), "passed": len(channels), "dead": 0,
                      "note": "check disabled"})
 
     # ---------- 3. 跨组展开 + 最终审计 ----------
