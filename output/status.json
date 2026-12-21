@@ -1,10 +1,9 @@
 {
-  "update_time": "2026-12-21 16:24:37",
+  "update_time": "2026-12-21 16:39:46",
   "sources": [
     "IPTV4 主源(带台标EPG)",
     "IPTV4 TXT(备份)",
     "河北本地清单(自维护)",
-    "凤凰+4K官方直链(自维护)",
     "iptv-org 中国频道",
     "fanmingming 央视/卫视高清(IPv4)",
     "fanmingming 综合源(央视/卫视/地方/付费)",
@@ -19,8 +18,8 @@
     "gitee xxy002 直播源",
     "iptv-org 全球索引(港澳台+大陆)"
   ],
-  "crawled": 3037,
-  "dedup": 936,
+  "crawled": 3030,
+  "dedup": 917,
   "upstream": {
     "enabled": true,
     "repo": "primary-upstream",
@@ -29,7 +28,7 @@
     "sha": "eab95e50d0bd",
     "commit_time": "2026-12-21T04:06:56Z",
     "message": "更新IPTV4/IPTV6最新可用直播源by198(iptvfind) 2026-12-21 12:06:56",
-    "lag_minutes": 257
+    "lag_minutes": 272
   },
   "alias": {
     "enabled": true,
@@ -59,14 +58,15 @@
       "xml": true
     }
   ],
-  "http_ok": 936,
-  "passed": 344,
-  "dead": 0,
-  "note": "check disabled",
+  "http_ok": 419,
+  "passed": 357,
+  "dead": 498,
+  "groups": 3,
+  "avg_latency_ms": 520,
   "keyword_blocked": 0,
   "dup_urls": 0,
-  "channels": 229,
-  "redundant_channels": 189,
-  "cross_group_copies": 74,
+  "channels": 78,
+  "redundant_channels": 337,
+  "cross_group_copies": 58,
   "multi_group": true
 }
