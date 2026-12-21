@@ -55,9 +55,6 @@ crawl:
       path: "config/regions/hebei.txt"
       source_group: "河北"
       enabled: true
-    - name: "凤凰+4K官方直链(自维护)"
-      path: "config/regions/phoenix_4k.txt"
-      enabled: true
     # IPv6 源当前仅 3 行占位内容（上游已说明大多关闭），默认停用，需要时自行开启
     - name: "[IPv6暂空] IPTV6"
       url: "https://raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv6.m3u"
@@ -191,11 +188,6 @@ crawl:
       - "央视"
       - "中央"
       - "卫视"
-      - "凤凰"
-      - "4K"
-      - "8K"
-      - "超高清"
-      - "UHD"
     exclude_keywords:
       - "测试"
       - "test"
@@ -260,7 +252,7 @@ crawl:
     allowed_schemes: ["http", "https"]
 
 check:
-  enabled: false            # 是否测速（关闭：Actions 在海外，国内直链会被误砍）
+  enabled: true             # 是否测速
   workers: 30
   connect_timeout: 5
   read_timeout: 8
@@ -268,7 +260,7 @@ check:
   require_ffprobe: true
   min_score: 30
   max_per_group: 60
-  max_urls_per_channel: 2
+  max_urls_per_channel: 8
   # 同频道多线路：先按画质档位、再按速度排序；无 1080p+ 时自动降级用低画质源
   quality_first: true       # true=画质优先  false=纯速度优先
   preferred_min_tier: 4     # 期望最低档位 4=1080p；仅用于降级提示，不过滤源
