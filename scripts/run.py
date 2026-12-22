@@ -166,14 +166,21 @@ def final_audit(selected, cfg):
     """
     kw = [str(k).lower() for k in
           (cfg.get("crawl", {}).get("filters", {}) or {}).get("exclude_keywords", [])]
+    # 与 crawl.apply_filters 一致：自维护清单设了 bypass_global_filters 时，
+    # 最终审计也不应用全局关键词排除，避免把清单里的 4K/凤凰 误判为失效标注。
+    bypass_sources = {
+        src.get("name") for src in (cfg.get("crawl", {}).get("sources", []) or [])
+        if src.get("enabled", True) and src.get("bypass_global_filters")
+    }
     keep, blocked, dup_urls = [], 0, 0
     seen = set()
     for ch in selected:
-        n = (ch.name or "").lower()
-        if any(k and k in n for k in kw):
-            blocked += 1
-            LOGGER.warning("审计拦截失效标注频道: %s", ch.name)
-            continue
+        if ch.source not in bypass_sources:
+            n = (ch.name or "").lower()
+            if any(k and k in n for k in kw):
+                blocked += 1
+                LOGGER.warning("审计拦截失效标注频道: %s", ch.name)
+                continue
         # 跨组复用：同一 URL 在不同分组各自保留；同组重复才丢弃
         key = (ch.group, (ch.url or "").strip().lower())
         if key in seen:
