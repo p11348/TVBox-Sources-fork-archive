@@ -3,7 +3,7 @@
 环境变量：
   KSTORE_TOKEN  必需，形如 "11-xxxxxxxx"（my.ksust.com → KStore 管理页获取）
   KSTORE_DIR    可选，目标目录 ID，默认 0（根目录）
-  KSTORE_FILES  可选，逗号分隔的文件名，默认 live.m3u,live.txt,tvbox.json
+  KSTORE_FILES  可选，逗号分隔的文件名，默认 live.m3u,live.txt
 
 覆盖策略：先上传为临时名 → 删除旧同名文件 → 重命名为正式名 → 开启直链，
 避免上传失败时把原有文件先删掉造成空档；直链按 uid+路径生成，同名覆盖后地址不变。
@@ -91,7 +91,7 @@ def main():
         print("[sync_kstore] 未配置 KSTORE_TOKEN，跳过同步")
         return 0
     dir_id = (os.environ.get("KSTORE_DIR") or "0").strip() or "0"
-    files = [x.strip() for x in (os.environ.get("KSTORE_FILES") or "live.m3u,live.txt,tvbox.json").split(",") if x.strip()]
+    files = [x.strip() for x in (os.environ.get("KSTORE_FILES") or "live.m3u,live.txt").split(",") if x.strip()]
     out_dir = os.environ.get("KSTORE_LOCAL_DIR") or "output"
 
     summary = []
