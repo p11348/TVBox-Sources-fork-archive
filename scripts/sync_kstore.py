@@ -13,7 +13,8 @@ import sys
 import requests
 
 API = "https://api.kstore.space/api/v1/file"
-UPLOAD = "https://upload.kstore.space/upload"
+NODE_LIST = "https://api.kstore.space/api/v1/util/node/list"
+UPLOAD_FALLBACK = "https://upload.kstore.dev/upload"
 TIMEOUT = 120
 
 
@@ -22,9 +23,23 @@ def _ok(resp, label):
         d = resp.json()
     except Exception:
         raise RuntimeError(f"{label}: 非 JSON 响应 HTTP {resp.status_code} {resp.text[:200]}")
-    if resp.status_code != 200 or d.get("status", 200) != 200 or d.get("code", 0) != 0:
+    if (resp.status_code != 200 or d.get("success") is False
+            or d.get("status", 200) != 200 or d.get("code", 0) != 0):
         raise RuntimeError(f"{label}: HTTP {resp.status_code} {str(d)[:300]}")
     return d.get("data")
+
+
+def upload_node(token):
+    """从节点列表取当前可用的上传节点，避免写死域名失效"""
+    try:
+        r = requests.get(NODE_LIST, params={"access_token": token}, timeout=TIMEOUT)
+        nodes = _ok(r, "获取节点列表") or []
+        for n in nodes:
+            if n.get("type") == "upload" and n.get("status") == "ok" and n.get("url"):
+                return n["url"].rstrip("/")
+    except Exception as e:
+        print(f"[sync_kstore] 读取上传节点失败，使用默认节点: {e}")
+    return UPLOAD_FALLBACK
 
 
 def list_dir(token, dir_id):
@@ -55,10 +70,10 @@ def set_direct(token, file_id):
     _ok(r, f"开启直链 {file_id}")
 
 
-def upload_file(token, dir_id, local_path, remote_name):
+def upload_file(token, dir_id, upload_base, local_path, remote_name):
     with open(local_path, "rb") as f:
         r = requests.post(
-            f"{UPLOAD}/{dir_id}",
+            f"{upload_base}/{dir_id}",
             params={"access_token": token},
             files={"file": (remote_name, f)},
             timeout=TIMEOUT,
@@ -80,6 +95,8 @@ def main():
     out_dir = os.environ.get("KSTORE_LOCAL_DIR") or "output"
 
     summary = []
+    upload_base = upload_node(token)
+    print(f"[sync_kstore] 上传节点: {upload_base}")
     for name in files:
         local_path = os.path.join(out_dir, name)
         if not os.path.isfile(local_path):
@@ -92,7 +109,7 @@ def main():
         if stale:
             delete_file(token, stale["id"])
 
-        new_id = upload_file(token, dir_id, local_path, tmp_name)
+        new_id = upload_file(token, dir_id, upload_base, local_path, tmp_name)
         if old:
             delete_file(token, old["id"])
         rename_file(token, new_id, name)
