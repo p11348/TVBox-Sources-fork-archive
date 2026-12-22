@@ -431,6 +431,18 @@ def main():
     if rc:
         sys.exit(rc)
     LOGGER.info("状态与徽章已写入 %s", out_dir)
+
+    # 同步到凯速网(KStore)：配置 KSTORE_TOKEN 时自动覆盖同名文件，失败不影响已生成的输出
+    try:
+        import sync_kstore
+        rc = sync_kstore.main()
+        if rc:
+            LOGGER.warning("凯速网同步返回 %s（不影响已生成的直播源）", rc)
+    except ImportError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        LOGGER.warning("凯速网同步失败: %s（不影响已生成的直播源）", e)
+
     LOGGER.info("==> 全部完成")
 
 
