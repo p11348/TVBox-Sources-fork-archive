@@ -61,6 +61,7 @@ jobs:
         env:
           # raw 直连优先（上游源已配置 no_mirror，不会走 jsdelivr 12h 缓存）
           LIVE_SOURCE_PREFER_MIRROR: '0'
+          KSTORE_TOKEN: ${{ secrets.KSTORE_TOKEN }}
         run: |
           ARGS=""
           if [ "${{ inputs.skip_check }}" = "true" ]; then ARGS="$ARGS --skip-check"; fi
