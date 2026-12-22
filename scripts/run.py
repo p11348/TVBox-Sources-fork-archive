@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from utils import setup_logging, LOGGER  # noqa: E402
 from crawl import Channel, crawl_sources, apply_filters  # noqa: E402
 from group_map import apply_group_map, expand_groups  # noqa: E402
-from check import (run_check, select_best, normalize_name, natural_sort_key,  # noqa: E402
+from check import (CheckResult, run_check, select_best, normalize_name, natural_sort_key,  # noqa: E402
                    display_name)
 from output import (write_m3u, write_txt, write_badge, write_tvbox_config)  # noqa: E402
 import alias as alias_mod  # noqa: E402
@@ -303,7 +303,20 @@ def main():
     # ---------- 2. 测速校验 ----------
     LOGGER.info("==> 步骤2/4 测速校验%s", "" if do_check else "（已跳过）")
     if do_check:
-        results = run_check(channels, cfg)
+        # 自维护清单可设 skip_check: true：海外 Actions 节点常连不上国内地方台/IPTV 内网流，
+        # 这些频道以保底分数进入择优，避免整组消失；同频道若有实测通过的线路仍排在前面。
+        skip_sources = {
+            src.get("name") for src in (cfg.get("crawl", {}).get("sources", []) or [])
+            if src.get("enabled", True) and src.get("skip_check")
+        }
+        to_probe = [c for c in channels if c.source not in skip_sources]
+        fallback = [c for c in channels if c.source in skip_sources]
+        results = run_check(to_probe, cfg) if to_probe else []
+        if fallback:
+            min_score = float(check_cfg.get("min_score", 30))
+            for c in fallback:
+                results.append(CheckResult(c, ok=True, latency_ms=0, media_ok=False, score=min_score))
+            LOGGER.info("自维护清单保底保留 %d 条（跳过海外测速）", len(fallback))
         http_ok = [r for r in results if r.ok]
         selected, sel_passed = select_best(results, cfg)
         dead = len(results) - len(sel_passed)

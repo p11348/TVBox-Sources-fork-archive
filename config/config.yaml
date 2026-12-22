@@ -61,12 +61,14 @@ crawl:
       path: "config/regions/phoenix_4k.txt"
       source_group: "4K凤凰"
       bypass_global_filters: true
+      skip_check: true   # 海外节点常连不上国内地方台/IPTV源，以保底分保留
       enabled: true
     # 山西地方台（省级其他台 + 各地市/县级台，自维护，每轮照样测速）
     - name: "山西频道(自维护)"
       path: "config/regions/shanxi.txt"
       source_group: "山西频道"
       bypass_global_filters: true
+      skip_check: true   # 海外节点常连不上国内地方台/IPTV源，以保底分保留
       enabled: true
     # IPv6 源当前仅 3 行占位内容（上游已说明大多关闭），默认停用，需要时自行开启
     - name: "[IPv6暂空] IPTV6"
