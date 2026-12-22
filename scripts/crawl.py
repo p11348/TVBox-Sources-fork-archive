@@ -373,6 +373,12 @@ def apply_filters(channels, cfg):
         list(filters.get("exclude_url_patterns", []))
         + list(req_cfg.get("exclude_url_patterns", []))
     )]
+    # 自维护清单可设 bypass_global_filters: true，只豁免全局关键词过滤，
+    # 仍遵守协议与 URL 排除规则；避免为了放行清单而放开全库的 4K/凤凰 排除。
+    bypass_sources = {
+        s.get("name") for s in crawl_cfg.get("sources", [])
+        if s.get("enabled", True) and s.get("bypass_global_filters")
+    }
 
     def ok(ch):
         if not ch.url:
@@ -383,6 +389,8 @@ def apply_filters(channels, cfg):
         scheme = u.split(":", 1)[0].lower()
         if scheme not in allowed_schemes:
             return False
+        if ch.source in bypass_sources:
+            return True
         g = (ch.group or "").strip().lower()
         if include_groups and g not in include_groups:
             return False

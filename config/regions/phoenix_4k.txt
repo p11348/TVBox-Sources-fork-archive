@@ -1,5 +1,5 @@
 # 凤凰三台 + 省台4K 官方直链（自维护，实测可用）
-# 每行：频道名,地址   分组由 group_map 自动归类（凤凰→港澳国际，4K→4K超高清）
+# 每行：频道名,地址   分组由 group_map 归入「4K凤凰」
 # 注：香港台独立流不稳定，暂用资讯台官方流占位
 #genre#凤凰
 凤凰资讯台,http://playtv-live.ifeng.com/live/06OLEEWQKN4.m3u8
